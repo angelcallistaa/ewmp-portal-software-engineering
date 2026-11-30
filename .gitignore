@@ -1,0 +1,9 @@
+node_modules/
+client/dist/
+server/data/*
+!server/data/.gitkeep
+.DS_Store
+
+tests/e2e/screenshots/
+__pycache__/
+Lecturer_EWMP_Form_Calculator.xlsx

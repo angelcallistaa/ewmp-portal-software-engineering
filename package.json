@@ -1,0 +1,31 @@
+{
+  "name": "ewmp-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EWMP Lecturer Workload Portal — web version of the Lecturer EWMP Form Calculator",
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "setup": "npm install && npm run seed",
+    "seed": "node --disable-warning=ExperimentalWarning server/src/seed.js",
+    "dev": "concurrently -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --disable-warning=ExperimentalWarning --watch-path=server/src --watch-path=shared server/src/index.js",
+    "dev:web": "vite --config client/vite.config.js",
+    "build": "vite build --config client/vite.config.js",
+    "start": "npm run build && node --disable-warning=ExperimentalWarning server/src/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"server/test/**/*.test.js\""
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "express": "4.21.2",
+    "jsonwebtoken": "9.0.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "concurrently": "9.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.28.0",
+    "vite": "5.4.11"
+  }
+}
