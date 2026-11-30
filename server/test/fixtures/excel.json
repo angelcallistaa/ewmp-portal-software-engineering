@@ -1,0 +1,341 @@
+{
+ "rows": [
+  {
+   "raw": 3,
+   "final": 3,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 4.5,
+   "final": 4.5,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 2.25,
+   "final": 2.25,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 4,
+   "final": 4,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 0,
+   "final": 0,
+   "check": "CEK: isi Course SKS",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 3,
+   "final": 3,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 3,
+   "final": 3,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 0,
+   "final": 0,
+   "check": "Remedial < 10 mahasiswa: 0 credit (SK E.7.1)",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 1.25,
+   "final": 1.25,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 1,
+   "final": 1,
+   "check": "CEK: isi Class/Lab Capacity",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 1.25,
+   "final": 1.25,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 2.25,
+   "final": 1.5,
+   "check": "Dipotong plafon aturan (Max/Row)",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 0.75,
+   "final": 0.75,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 1.5,
+   "final": 1,
+   "check": "Dipotong plafon aturan (Max/Row)",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 3,
+   "final": 2,
+   "check": "Dipotong plafon aturan (Max/Row)",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 0.5,
+   "final": 0.5,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 0.75,
+   "final": 0.75,
+   "check": "OK",
+   "legacy": "Research"
+  },
+  {
+   "raw": 2.5,
+   "final": 2.5,
+   "check": "OK",
+   "legacy": "Research"
+  },
+  {
+   "raw": 1.2,
+   "final": 1.2,
+   "check": "OK",
+   "legacy": "Research"
+  },
+  {
+   "raw": 0.75,
+   "final": 0.25,
+   "check": "Dipotong plafon aturan (Max/Row)",
+   "legacy": "Research"
+  },
+  {
+   "raw": 3,
+   "final": 3,
+   "check": "OK",
+   "legacy": "Research"
+  },
+  {
+   "raw": 0.375,
+   "final": 0.375,
+   "check": "OK",
+   "legacy": "Community_Services"
+  },
+  {
+   "raw": 5,
+   "final": 5,
+   "check": "OK",
+   "legacy": "Academic_Assignment"
+  },
+  {
+   "raw": 2,
+   "final": 0,
+   "check": "Structural Position di Summer: 0 credit",
+   "legacy": "Academic_Assignment"
+  },
+  {
+   "raw": 12,
+   "final": 6,
+   "check": "Dipotong plafon aturan (Max/Row)",
+   "legacy": "Academic_Assignment"
+  },
+  {
+   "raw": 1.25,
+   "final": 1.25,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 2,
+   "final": 2,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 0,
+   "final": 0,
+   "check": "CEK: isi Students",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 1,
+   "final": 1,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 0.75,
+   "final": 0.75,
+   "check": "OK",
+   "legacy": "Others"
+  },
+  {
+   "raw": 1.5,
+   "final": 1.5,
+   "check": "OK",
+   "legacy": "Others"
+  },
+  {
+   "raw": 6,
+   "final": 6,
+   "check": "OK",
+   "legacy": "Others"
+  },
+  {
+   "raw": 3,
+   "final": 3,
+   "check": "OK",
+   "legacy": "Others"
+  },
+  {
+   "raw": 10,
+   "final": 10,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 10,
+   "final": 10,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  },
+  {
+   "raw": 10,
+   "final": 10,
+   "check": "OK",
+   "legacy": "Teaching_Assignment"
+  }
+ ],
+ "summary": {
+  "cats": [
+   [
+    "Teaching",
+    49.5,
+    8.5,
+    1,
+    59,
+    15,
+    49.5,
+    "OVER (cek plafon SK)"
+   ],
+   [
+    "Research",
+    4,
+    3.7,
+    0,
+    7.7,
+    3,
+    4,
+    "OVER (cek plafon SK)"
+   ],
+   [
+    "Community_Service",
+    0.375,
+    0,
+    0,
+    0.375,
+    3,
+    0.375,
+    "OK"
+   ],
+   [
+    "Professional_Development",
+    6,
+    3,
+    0,
+    9,
+    6,
+    6,
+    "OK"
+   ],
+   [
+    "Structural_Position",
+    5,
+    6,
+    0,
+    11,
+    6,
+    6,
+    "OK"
+   ],
+   [
+    "Supporting_Activity",
+    2.25,
+    2,
+    0,
+    4.25,
+    6,
+    2.25,
+    "OK"
+   ],
+   [
+    "Committee_Assessor",
+    0.75,
+    1.5,
+    0,
+    2.25,
+    1,
+    1.5,
+    "OVER (cek plafon SK)"
+   ]
+  ],
+  "grand": [
+   67.875,
+   24.7,
+   1,
+   93.575
+  ],
+  "F22": "MELEBIHI MAKSIMUM - kelebihan 57.58 credits",
+  "C23": 70,
+  "F23": "MEMENUHI (>= 24 credits)",
+  "F24": "ADA 3 BARIS PERLU DILENGKAPI",
+  "legacy": [
+   [
+    "Teaching_Assignment",
+    51.75,
+    10.5,
+    1,
+    63.25
+   ],
+   [
+    "Research",
+    4,
+    3.7,
+    0,
+    7.7
+   ],
+   [
+    "Community_Services",
+    0.375,
+    0,
+    0,
+    0.375
+   ],
+   [
+    "Others",
+    6.75,
+    4.5,
+    0,
+    11.25
+   ],
+   [
+    "Academic_Assignment",
+    5,
+    6,
+    0,
+    11
+   ]
+  ]
+ }
+}
