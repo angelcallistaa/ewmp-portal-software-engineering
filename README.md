@@ -3,7 +3,7 @@
 **Lecturer workload (EWMP) management web application for The American University of Indonesia.**
 Capstone project of Group 4, Software Engineering, Faculty of Engineering and Technology. Client: Mr. Panji Nursetia Darma.
 
-**Live system:** https://ewmp-portal.vercel.app
+**Live system:** https://ewmp-portal.vercel.app · **Version:** 1.0.0 (final submission, 1 December 2026)
 
 The EWMP Portal replaces the *Lecturer EWMP Form Calculator* Excel workbook with a shared web application, a real backend, three user roles and an enforced two stage approval:
 
