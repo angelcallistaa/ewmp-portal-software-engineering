@@ -17,23 +17,24 @@ export function publicUser(u) {
   return rest;
 }
 
-export function loadUser(id) {
-  return q.get(`SELECT u.*, f.name AS faculty_name FROM users u LEFT JOIN faculties f ON f.id = u.faculty_id WHERE u.id = ?`, id);
+export async function loadUser(id) {
+  return await q.get(`SELECT u.*, f.name AS faculty_name FROM users u LEFT JOIN faculties f ON f.id = u.faculty_id WHERE u.id = ?`, id);
 }
 
-export function requireAuth(req, res, next) {
+export async function requireAuth(req, res, next) {
   const h = req.headers.authorization || '';
   const token = h.startsWith('Bearer ') ? h.slice(7) : null;
   if (!token) return res.status(401).json({ error: 'Sign in to continue.' });
+  let payload;
   try {
-    const payload = jwt.verify(token, SECRET);
-    const user = loadUser(payload.sub);
-    if (!user || !user.active) return res.status(401).json({ error: 'This account is no longer active.' });
-    req.user = user;
-    next();
+    payload = jwt.verify(token, SECRET);
   } catch {
     return res.status(401).json({ error: 'Your session expired. Sign in again.' });
   }
+  const user = await loadUser(payload.sub);
+  if (!user || !user.active) return res.status(401).json({ error: 'This account is no longer active.' });
+  req.user = user;
+  next();
 }
 
 export const requireRole = (...roles) => (req, res, next) =>
@@ -41,33 +42,33 @@ export const requireRole = (...roles) => (req, res, next) =>
 
 export const authRouter = Router();
 
-authRouter.post('/login', (req, res) => {
+authRouter.post('/login', async (req, res) => {
   const { email, password } = req.body || {};
-  const u = q.get('SELECT * FROM users WHERE lower(email) = lower(?)', String(email || '').trim());
+  const u = await q.get('SELECT * FROM users WHERE lower(email) = lower(?)', String(email || '').trim());
   if (!u || !bcrypt.compareSync(String(password || ''), u.password_hash))
     return res.status(401).json({ error: 'Email or password is incorrect.' });
   if (!u.active) return res.status(403).json({ error: 'This account has been deactivated by the admin.' });
   const token = jwt.sign({ sub: u.id, role: u.role }, SECRET, { expiresIn: '7d' });
-  audit(u.id, 'login', u.email);
-  res.json({ token, user: publicUser(loadUser(u.id)) });
+  await audit(u.id, 'login', u.email);
+  res.json({ token, user: publicUser(await loadUser(u.id)) });
 });
 
-authRouter.get('/me', requireAuth, (req, res) => res.json({ user: publicUser(req.user) }));
+authRouter.get('/me', requireAuth, async (req, res) => res.json({ user: publicUser(req.user) }));
 
-authRouter.put('/me', requireAuth, (req, res) => {
+authRouter.put('/me', requireAuth, async (req, res) => {
   const { name, nik, position_title, study_program, supervisor_name } = req.body || {};
   if (!name || !String(name).trim()) return res.status(400).json({ error: 'Name is required.' });
   for (const [label, v] of [['Name', name], ['NIK', nik], ['Position title', position_title], ['Supervisor', supervisor_name]])
     if (v && String(v).length > 120) return res.status(400).json({ error: `${label} is too long (at most 120 characters).` });
   let facultyId = req.user.faculty_id;
   if (study_program) {
-    const sp = q.get('SELECT * FROM study_programs WHERE name = ?', study_program);
+    const sp = await q.get('SELECT * FROM study_programs WHERE name = ?', study_program);
     if (!sp) return res.status(400).json({ error: 'Pick a study program from the list.' });
     if (req.user.role === 'lecturer') facultyId = sp.faculty_id;
   }
-  q.run('UPDATE users SET name=?, nik=?, position_title=?, study_program=?, supervisor_name=?, faculty_id=? WHERE id=?',
+  await q.run('UPDATE users SET name=?, nik=?, position_title=?, study_program=?, supervisor_name=?, faculty_id=? WHERE id=?',
     String(name).trim(), nik ?? null, position_title ?? null, study_program ?? null, supervisor_name ?? null, facultyId, req.user.id);
-  res.json({ user: publicUser(loadUser(req.user.id)) });
+  res.json({ user: publicUser(await loadUser(req.user.id)) });
 });
 
 /** Shared password rules. bcrypt only reads the first 72 bytes, so longer passwords are refused instead of silently cut. */
@@ -78,13 +79,13 @@ export function checkNewPassword(pw) {
   return null;
 }
 
-authRouter.put('/me/password', requireAuth, (req, res) => {
+authRouter.put('/me/password', requireAuth, async (req, res) => {
   const { current, next: nw } = req.body || {};
   if (!bcrypt.compareSync(String(current || ''), req.user.password_hash)) return res.status(400).json({ error: 'Current password is incorrect.' });
   const problem = checkNewPassword(nw);
   if (problem) return res.status(400).json({ error: `New ${problem.charAt(0).toLowerCase()}${problem.slice(1)}` });
   if (String(nw) === String(current)) return res.status(400).json({ error: 'The new password must be different from the current one.' });
-  q.run('UPDATE users SET password_hash=? WHERE id=?', bcrypt.hashSync(String(nw), 10), req.user.id);
-  audit(req.user.id, 'password.change', null);
+  await q.run('UPDATE users SET password_hash=? WHERE id=?', bcrypt.hashSync(String(nw), 10), req.user.id);
+  await audit(req.user.id, 'password.change', null);
   res.json({ ok: true });
 });

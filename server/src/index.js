@@ -1,54 +1,59 @@
+import './async-routes.js';
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { q, getSettings } from './db.js';
+import { q, getSettings, DB_KIND } from './db.js';
 import { authRouter, requireAuth } from './auth.js';
 import { lecturerRouter } from './routes/lecturer.js';
 import { reviewRouter } from './routes/review.js';
 import { adminRouter } from './routes/admin.js';
 import { startReminderJob } from './reminders.js';
-import { seedIfEmpty } from './seed.js';
+import { ensureDatabase } from './seed.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4000);
 
-seedIfEmpty();
+// Tables and demo data must exist before the first request is served.
+await ensureDatabase();
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
 
-app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
+app.get('/api/health', async (req, res) => {
+  const users = (await q.get('SELECT COUNT(*) AS n FROM users')).n;
+  res.json({ ok: true, time: new Date().toISOString(), database: DB_KIND, users });
+});
 app.use('/api/auth', authRouter);
 
 // Everything below needs a signed-in user
 app.use('/api', requireAuth);
 
-app.get('/api/meta', (req, res) => {
-  const ays = q.all('SELECT DISTINCT academic_year FROM periods ORDER BY academic_year DESC').map((r) => r.academic_year);
-  res.json({
-    settings: getSettings(),
-    categories: q.all('SELECT * FROM categories ORDER BY sort_order'),
-    rules: q.all('SELECT r.* FROM rules r JOIN categories c ON c.name=r.category WHERE r.active=1 ORDER BY c.sort_order, r.sort_order, r.id'),
-    periods: q.all('SELECT * FROM periods ORDER BY academic_year DESC, opens_on'),
-    faculties: q.all('SELECT * FROM faculties ORDER BY name'),
-    study_programs: q.all('SELECT sp.*, f.name AS faculty_name FROM study_programs sp JOIN faculties f ON f.id=sp.faculty_id ORDER BY sp.name'),
-    academic_years: ays,
-  });
+app.get('/api/meta', async (req, res) => {
+  const [settings, categories, rules, periods, faculties, programs, ays] = await Promise.all([
+    getSettings(),
+    q.all('SELECT * FROM categories ORDER BY sort_order'),
+    q.all('SELECT r.* FROM rules r JOIN categories c ON c.name=r.category WHERE r.active=1 ORDER BY c.sort_order, r.sort_order, r.id'),
+    q.all('SELECT * FROM periods ORDER BY academic_year DESC, opens_on'),
+    q.all('SELECT * FROM faculties ORDER BY name'),
+    q.all('SELECT sp.*, f.name AS faculty_name FROM study_programs sp JOIN faculties f ON f.id=sp.faculty_id ORDER BY sp.name'),
+    q.all('SELECT DISTINCT academic_year FROM periods ORDER BY academic_year DESC'),
+  ]);
+  res.json({ settings, categories, rules, periods, faculties, study_programs: programs, academic_years: ays.map((r) => r.academic_year) });
 });
 
-app.get('/api/notifications', (req, res) => {
+app.get('/api/notifications', async (req, res) => {
   res.json({
-    items: q.all('SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 60', req.user.id),
-    unread: q.get('SELECT COUNT(*) AS n FROM notifications WHERE user_id=? AND read_at IS NULL', req.user.id).n,
+    items: await q.all('SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 60', req.user.id),
+    unread: (await q.get('SELECT COUNT(*) AS n FROM notifications WHERE user_id=? AND read_at IS NULL', req.user.id)).n,
   });
 });
-app.post('/api/notifications/read-all', (req, res) => {
-  q.run("UPDATE notifications SET read_at=datetime('now') WHERE user_id=? AND read_at IS NULL", req.user.id);
+app.post('/api/notifications/read-all', async (req, res) => {
+  await q.run("UPDATE notifications SET read_at=datetime('now') WHERE user_id=? AND read_at IS NULL", req.user.id);
   res.json({ ok: true });
 });
-app.post('/api/notifications/:id/read', (req, res) => {
-  q.run("UPDATE notifications SET read_at=datetime('now') WHERE id=? AND user_id=?", Number(req.params.id), req.user.id);
+app.post('/api/notifications/:id/read', async (req, res) => {
+  await q.run("UPDATE notifications SET read_at=datetime('now') WHERE id=? AND user_id=?", Number(req.params.id), req.user.id);
   res.json({ ok: true });
 });
 
@@ -69,8 +74,15 @@ if (fs.existsSync(dist)) {
   app.get('*', (req, res) => res.sendFile(path.join(dist, 'index.html')));
 }
 
-app.listen(PORT, () => {
-  console.log(`\n  EWMP API running on http://localhost:${PORT}`);
-  if (fs.existsSync(dist)) console.log(`  Open the app at   http://localhost:${PORT}\n`);
-  startReminderJob();
-});
+// Vercel runs the app as a serverless function (api/index.js), so it is exported instead of listening on a port.
+export default app;
+
+if (process.env.VERCEL) {
+  startReminderJob().unref();
+} else {
+  app.listen(PORT, () => {
+    console.log(`\n  EWMP API running on http://localhost:${PORT}  (database: ${DB_KIND})`);
+    if (fs.existsSync(dist)) console.log(`  Open the app at   http://localhost:${PORT}\n`);
+    startReminderJob();
+  });
+}
