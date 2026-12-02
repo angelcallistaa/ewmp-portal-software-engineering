@@ -21,6 +21,7 @@ Contents: [1. Getting started](#1-getting-started) · [2. Lecturer](#2-lecturer)
 - The **academic year** switcher at the top changes the year you are looking at.
 - The **bell** at the top right shows notifications: forms submitted, approved or returned, feedback received and deadline reminders. Click one to open the page it refers to; **Mark all read** clears the counter.
 - **Profile** (bottom left) holds your name, NIK, position, study program and supervisor, which appear at the top of your EWMP form, and lets you **change your password**: enter the current password, the new one (at least 8 characters, different from the current one) and confirm it. The checklist shows which rule is not met yet.
+- Pages **update by themselves**: when a notification arrives (the bell checks every 15 seconds) or when you come back to the tab, the page refreshes its data, so a status change made by someone else appears without reloading.
 - **Sign out** is at the bottom left. A session stays signed in for up to seven days on the same browser.
 
 ![Change password](images/10-change-password.jpg)

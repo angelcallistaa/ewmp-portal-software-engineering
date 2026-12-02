@@ -1,6 +1,6 @@
 # Test Documentation
 
-EWMP Portal, Group 4. Owner: Jessica Cheyzia (Quality Assurance). Latest full run: **30 November 2026, all passed.**
+EWMP Portal, Group 4. Owner: Jessica Cheyzia (Quality Assurance). Latest full run: **2 December 2026 (PostgreSQL version 1.1.0), all passed.**
 
 ## 1. Test plan
 
@@ -36,12 +36,12 @@ EWMP_URL=http://localhost:4000 python3 tests/e2e/ui_test.py   # terminal 2
 | File | Contents |
 |---|---|
 | `server/test/engine.test.js` | 2 parity suites: every workbook row (Credit Raw, CREDIT FINAL, Check, Legacy Group) and the Summary sheet |
-| `server/test/api.test.js` | 9 API suites on a throwaway database: access control, input limits, evidence links, Admin limits, withdraw, full workflow with take back and reopen, feedback, password, privacy |
+| `server/test/api.test.js` | 10 API suites on a throwaway embedded PostgreSQL database: access control, input limits, evidence links, Admin limits, withdraw, full workflow with take back and reopen, feedback, password, privacy, lecturer yearly overview |
 | `tests/e2e/ui_test.py` | 41 browser checks in Chromium across the three roles, with screenshots |
 
 ## 3. Test cases
 
-TC01 to TC32 are automated parity and API tests; TC33 to TC41 are automated browser checks.
+TC01 to TC32 and TC42 are automated parity and API tests; TC33 to TC41 are automated browser checks.
 
 | ID | Req. | Test case | Input | Expected output | Result |
 |---|---|---|---|---|---|
@@ -86,15 +86,16 @@ TC01 to TC32 are automated parity and API tests; TC33 to TC41 are automated brow
 | TC39 | FR19 | Feedback form in the browser | Send without semester, year or text | Specific message for each missing item; sent once complete | Pass |
 | TC40 | NFR11 | Change password form in the browser | Short, mismatching, same as current, valid | Button disabled with a message; valid password saves and works for login | Pass |
 | TC41 | NFR2 | No JavaScript errors | All pages visited during the browser test | No error in the browser console | Pass |
+| TC42 | FR5 | Lecturer's yearly overview opens for reviewers | Head of the same faculty and the Admin open /lecturers/:id | 200 with the lecturer's semesters and totals (page is no longer blank) | Pass |
 
-## 4. Results, 30 November 2026
+## 4. Results, 2 December 2026
 
 | Suite | Cases | Passed | Failed | Notes |
 |---|---|---|---|---|
 | Parity (engine.test.js) | 2 | 2 | 0 | 36 workbook rows and the Summary sheet; 0 differences |
-| API (api.test.js) | 9 | 9 | 0 | about 80 assertion statements run over lists of bad inputs |
+| API (api.test.js) | 10 | 10 | 0 | about 80 assertion statements run over lists of bad inputs |
 | Browser (ui_test.py) | 41 | 41 | 0 | Chromium at 1440 by 900; no JavaScript errors |
-| **Total** | **52** | **52** | **0** | |
+| **Total** | **53** | **53** | **0** | |
 
 Output of `npm test`:
 ```
@@ -107,14 +108,16 @@ ok 6 - full workflow, and a form can still be returned after approval
 ok 7 - feedback needs a period and sensible values
 ok 8 - changing a password is validated and takes effect
 ok 9 - forms are private to their owner and faculty
-ok 10 - every row: Credit (Raw), CREDIT (FINAL), Check and Legacy Group match Excel
-ok 11 - Summary sheet: category totals, caps, indicators and legacy recap match Excel
-# tests 11
-# pass 11
+ok 10 - a lecturer's yearly overview loads for their Head and the Admin
+ok 11 - every row: Credit (Raw), CREDIT (FINAL), Check and Legacy Group match Excel
+ok 12 - Summary sheet: category totals, caps, indicators and legacy recap match Excel
+# tests 12
+# pass 12
 # fail 0
+# duration_ms 5786.50167
 ```
 
-The system was also checked by hand in Google Chrome. Before the defect fixes, 7 of the 11 automated suites failed; those failures reproduced the reported defects (see [DEFECT_LOG.md](DEFECT_LOG.md)).
+The system was also checked by hand in Google Chrome. The same suites passed on 30 November 2026 on the earlier SQLite version (git tag `v1.0-sqlite`). Before the defect fixes, 7 of the then 11 automated suites failed; those failures reproduced the reported defects (see [DEFECT_LOG.md](DEFECT_LOG.md)).
 
 ## 5. User acceptance test
 

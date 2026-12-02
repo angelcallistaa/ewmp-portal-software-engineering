@@ -3,7 +3,7 @@
 **Lecturer workload (EWMP) management web application for The American University of Indonesia.**
 Capstone project of Group 4, Software Engineering, Faculty of Engineering and Technology. Client: Mr. Panji Nursetia Darma.
 
-**Live system:** https://ewmp-portal.vercel.app · **Version:** 1.0.0 (final submission, 1 December 2026)
+**Live system:** https://ewmp-portal.vercel.app · **Version:** 1.1.0 (PostgreSQL on Supabase, 2 December 2026) · [What changed](CHANGES.md)
 
 The EWMP Portal replaces the *Lecturer EWMP Form Calculator* Excel workbook with a shared web application, a real backend, three user roles and an enforced two stage approval:
 
@@ -26,11 +26,23 @@ The EWMP Portal replaces the *Lecturer EWMP Form Calculator* Excel workbook with
 
 | Needed | Version | Notes |
 |---|---|---|
-| **Node.js** | **22.13 or newer** (22 LTS or 24 LTS) | Uses Node's built in SQLite (`node:sqlite`), so no database server is needed |
+| **Node.js** | **22.13 or newer** (22 LTS or 24 LTS) | Nothing else to install: on your computer the database runs embedded inside the app |
 | npm | comes with Node.js | |
 | Python 3 and Playwright | only for the browser test | `pip install playwright && playwright install chromium` |
 
-Runtime libraries (exact versions are pinned in `package.json` and `package-lock.json`): Express 4.21.2, jsonwebtoken 9.0.2, bcryptjs 2.4.3.
+Runtime libraries (versions locked in `package-lock.json`): Express 4.21.2, jsonwebtoken 9.0.2, bcryptjs 2.4.3, pg 8 (PostgreSQL client), @electric-sql/pglite 0.5 (embedded PostgreSQL for local use), @vercel/functions 3.
+
+## Database
+
+The app uses **PostgreSQL** everywhere, with the same SQL and the same tables:
+
+| Where | Database | How it is chosen |
+|---|---|---|
+| Live system (Vercel) | **Supabase PostgreSQL**, shared by every server instance | `POSTGRES_URL` (or `DATABASE_URL`) is set by the Vercel and Supabase integration |
+| Your computer, `npm run dev` / `npm start` | **PGlite**, an embedded PostgreSQL stored in `server/data/pgdata` | No database URL set |
+| Automated tests | A throwaway PGlite database | `npm test` points `EWMP_DB` at a temporary folder |
+
+The tables are created and the demo data seeded automatically on the first start. The version that used SQLite (`node:sqlite`) is kept as the git tag [`v1.0-sqlite`](../../tree/v1.0-sqlite).
 Build and development: React 18.3.1, React Router 6.28.0, Vite 5.4.11, @vitejs/plugin-react 4.3.4, concurrently 9.1.0.
 
 ## Configuration
@@ -40,7 +52,9 @@ All settings have safe defaults, so nothing has to be configured to run the app 
 | Environment variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `4000` | Port of the API server (and of the whole app with `npm start`) |
-| `EWMP_DB` | `server/data/ewmp.db` | Path of the SQLite database file |
+| `POSTGRES_URL` or `DATABASE_URL` | not set | Connection string of a hosted PostgreSQL (Supabase). When not set, the embedded PGlite database is used |
+| `EWMP_DATA_DIR` | `server/data` (on Vercel `/tmp/ewmp`) | Folder for the local database and the generated JWT secret |
+| `EWMP_DB` | `server/data/pgdata` | Folder of the embedded database (used by the tests) |
 | `JWT_SECRET` | random, generated once into `server/data/` | Secret used to sign login sessions. **Set a long random value in production.** |
 
 Business settings (credit targets 30 to 36, teaching minimum 24, reminder days 7/3/1, semester deadlines, all 59 point rules) are stored in the database and changed by the Admin in the app, not in files.
@@ -50,8 +64,8 @@ Business settings (credit targets 30 to 36, teaching minimum 24, reminder days 7
 The commands are the same on **Windows** (Command Prompt, PowerShell or the "Node.js command prompt"), **macOS** (Terminal) and **Linux**.
 
 ```bash
-git clone https://github.com/angelcallistaa/ewmp-portal.git
-cd ewmp-portal
+git clone https://github.com/angelcallistaa/ewmp-portal-software-engineering.git
+cd ewmp-portal-software-engineering
 npm run setup        # installs the libraries and creates the database with sample data (about 1 minute)
 npm run dev          # starts the API on :4000 and the web app on :5173
 ```
@@ -92,15 +106,21 @@ The login page also has one click buttons for the main demo accounts.
 ## Tests
 
 ```bash
-npm test                                             # 11 suites: 2 Excel parity + 9 API
+npm test                                             # 12 suites: 2 Excel parity + 10 API
 npm start   # in a second terminal, on a freshly seeded database:
 EWMP_URL=http://localhost:4000 python3 tests/e2e/ui_test.py   # 41 browser checks
 ```
-Latest run (30 November 2026): **11/11 suites and 41/41 browser checks passed.** Details in [docs/TESTING.md](docs/TESTING.md); defects in [docs/DEFECT_LOG.md](docs/DEFECT_LOG.md).
+Latest run (2 December 2026, PostgreSQL version): **12/12 suites and 41/41 browser checks passed.** Details in [docs/TESTING.md](docs/TESTING.md); defects in [docs/DEFECT_LOG.md](docs/DEFECT_LOG.md).
 
 ## Deployment
 
-The live system runs on **Vercel** at https://ewmp-portal.vercel.app (deployed 30 November 2026). Before each release: run `npm test`, push to `main`, deploy, open `/api/health` and sign in once with each role. See the handover note for details.
+The live system runs on **Vercel** (Singapore region) at https://ewmp-portal.vercel.app, with its data in a **Supabase** PostgreSQL database; first deployed 30 November 2026.
+
+- `vercel.json` tells Vercel to build the web app (`npm run build`, output `client/dist`) and to send every `/api/*` request to `api/index.js`, which runs the same Express app as a serverless function.
+- In the Vercel project, connect Supabase (Storage → Supabase) so that `POSTGRES_URL` is set, and set `JWT_SECRET`. Connection details are never stored in the code.
+- `/api/health` reports which database is in use (`"database": "postgres"` live, `"pglite"` locally).
+
+Before each release: run `npm test`, push to `main`, deploy, open `/api/health` and sign in once with each role. See the handover note for details.
 
 ## Fixing a form after it was sent
 
@@ -116,7 +136,8 @@ Every one of these steps is written to the form history and the audit log, and t
 
 ## Troubleshooting
 - **`command not found: npm`** or **`'npm' is not recognized`**: Node.js isn't installed. Install the LTS from https://nodejs.org, then close and reopen the terminal.
-- **`node:sqlite` error or "unknown module"**: your Node is older than 22.13. Install the current LTS.
+- **Errors about the Node version or an unknown module**: your Node is older than 22.13. Install the current LTS, then run `npm install` again.
+- **`npm run seed` fails with a lock error**: stop `npm run dev` first; the embedded database can only be opened by one process.
 - **`EADDRINUSE: port 4000` or `5173`**: the app is already running in another terminal. Close it (macOS/Linux: `lsof -i :4000` then `kill <PID>`; Windows: `netstat -ano | findstr :4000` then `taskkill /PID <PID> /F`).
 - **Page says "Can't reach the server"**: the terminal running `npm run dev` was closed. Start it again.
 - **Forgot a password**: `npm run seed` resets all demo accounts to `ewmp1234` (this also resets the data).
@@ -173,7 +194,7 @@ Browser (React SPA, Vite)
 Express API (Node.js)  ──  shared/engine.js  (same formulas run in browser for live preview
    │                                          and on the server as the source of truth)
    ▼
-SQLite database (server/data/ewmp.db, Node's built-in node:sqlite)
+PostgreSQL: Supabase on Vercel (POSTGRES_URL), embedded PGlite locally (server/data/pgdata)
    + hourly reminder job (in-app notifications, de-duplicated)
 ```
 
@@ -181,7 +202,8 @@ SQLite database (server/data/ewmp.db, Node's built-in node:sqlite)
 ```
 shared/engine.js          calculation engine (Excel formulas)
 server/src/index.js       API server
-server/src/db.js          database schema
+server/src/db.js          database connection (Supabase or PGlite) and schema
+api/index.js, vercel.json  Vercel entry point and build settings
 server/src/auth.js        login, JWT, role guard
 server/src/routes/        lecturer.js · review.js (head + admin) · admin.js
 server/src/reminders.js   deadline reminder job
