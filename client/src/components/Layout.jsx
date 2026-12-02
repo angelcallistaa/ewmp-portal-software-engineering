@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
-import { useApp } from '../lib/app.jsx';
+import { useApp, refreshData } from '../lib/app.jsx';
 import { api } from '../lib/api.js';
 import { Icon } from '../lib/icons.jsx';
 import { initials, ROLE_TEXT, timeAgo } from '../lib/format.js';
@@ -37,9 +37,12 @@ export default function Layout({ children }) {
   useEffect(() => setOpen(false), [loc.pathname]);
   useEffect(() => {
     if (user.role === 'lecturer') return;
-    Promise.all([api.get('/review/queue'), api.get('/review/feedback-due')])
+    const loadCounts = () => Promise.all([api.get('/review/queue'), api.get('/review/feedback-due')])
       .then(([qq, fb]) => setCounts({ queue: qq.length, fb: fb.length }))
       .catch(() => {});
+    loadCounts();
+    window.addEventListener('ewmp:refresh', loadCounts); // keep the sidebar badges current too
+    return () => window.removeEventListener('ewmp:refresh', loadCounts);
   }, [user.role, loc.pathname]);
 
   return (
@@ -101,8 +104,22 @@ function Bell() {
   const ref = useRef(null);
   const nav = useNavigate();
   const loc = useLocation();
-  const load = () => api.get('/notifications').then(setData).catch(() => {});
-  useEffect(() => { load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, []);
+  const newest = useRef(null);
+  // Every status change creates a notification for the people it affects, so a notification newer than the
+  // last one seen means the page on screen may be out of date: ask it to refresh.
+  const load = () => api.get('/notifications').then((d) => {
+    const top = d.items[0]?.id ?? 0;
+    if (newest.current !== null && top > newest.current) refreshData();
+    newest.current = top;
+    setData(d);
+  }).catch(() => {});
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 15000);
+    const onVisible = () => { if (document.visibilityState === 'visible') load(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVisible); };
+  }, []);
   useEffect(() => { load(); }, [loc.pathname]);
   useEffect(() => {
     const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };

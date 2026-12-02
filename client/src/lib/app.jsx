@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { api, token } from './api.js';
 
 const Ctx = createContext(null);
@@ -61,15 +61,44 @@ export function AppProvider({ children }) {
   );
 }
 
+/** Ask every page on screen to fetch its data again, e.g. when a new notification shows that a form changed. */
+export const refreshData = () => window.dispatchEvent(new Event('ewmp:refresh'));
+
 /** Small data-loading hook: const { data, error, reload, setData } = useLoad(() => api.get(...), [deps]) */
 export function useLoad(fn, deps = []) {
   const [state, setState] = useState({ data: null, error: null, loading: true });
-  const load = useCallback(async () => {
-    setState((s) => ({ ...s, loading: true }));
-    try { setState({ data: await fn(), error: null, loading: false }); }
-    catch (e) { setState({ data: null, error: e.message, loading: false }); }
+  const seq = useRef(0); // only the newest request may update the page
+  const lastQuiet = useRef(0);
+  const load = useCallback(async ({ quiet = false } = {}) => {
+    const mine = ++seq.current;
+    if (!quiet) setState((s) => ({ ...s, loading: true }));
+    try {
+      const data = await fn();
+      if (mine === seq.current) setState({ data, error: null, loading: false });
+    } catch (e) {
+      // A failed background refresh keeps what is already on screen.
+      if (mine === seq.current && !quiet) setState({ data: null, error: e.message, loading: false });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
   useEffect(() => { load(); }, [load]);
-  return { ...state, reload: load, setData: (d) => setState((s) => ({ ...s, data: d })) };
+  // Refresh quietly when something may have changed elsewhere: a new notification arrived (refreshData)
+  // or the user came back to this tab or window. The page keeps showing its data while it refreshes.
+  useEffect(() => {
+    const quiet = () => {
+      if (Date.now() - lastQuiet.current < 2000) return;
+      lastQuiet.current = Date.now();
+      load({ quiet: true });
+    };
+    const onVisible = () => { if (document.visibilityState === 'visible') quiet(); };
+    window.addEventListener('ewmp:refresh', quiet);
+    window.addEventListener('focus', quiet);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('ewmp:refresh', quiet);
+      window.removeEventListener('focus', quiet);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [load]);
+  return { ...state, reload: load, setData: (d) => { seq.current++; setState((s) => ({ ...s, data: d })); } };
 }
