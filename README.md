@@ -42,7 +42,7 @@ The app uses **PostgreSQL** everywhere, with the same SQL and the same tables:
 | Your computer, `npm run dev` / `npm start` | **PGlite**, an embedded PostgreSQL stored in `server/data/pgdata` | No database URL set |
 | Automated tests | A throwaway PGlite database | `npm test` points `EWMP_DB` at a temporary folder |
 
-The tables are created and the demo data seeded automatically on the first start. The version that used SQLite (`node:sqlite`) is kept as the git tag [`v1.0-sqlite`](../../tree/v1.0-sqlite).
+The tables are created and the demo data seeded automatically on the first start. The version that used SQLite (`node:sqlite`) is kept unchanged in the branch [`v1.0-sqlite`](../../tree/v1.0-sqlite).
 Build and development: React 18.3.1, React Router 6.28.0, Vite 5.4.11, @vitejs/plugin-react 4.3.4, concurrently 9.1.0.
 
 ## Configuration

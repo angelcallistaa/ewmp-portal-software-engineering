@@ -1,6 +1,6 @@
 # Version 1.1.0 (2 December 2026): PostgreSQL and Vercel
 
-Changes on top of version 1.0.0 (git tag `v1.0-sqlite`).
+Changes on top of version 1.0.0 (branch `v1.0-sqlite`).
 
 Live at https://ewmp-portal.vercel.app — backend on Vercel, data in a Supabase PostgreSQL database.
 

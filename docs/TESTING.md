@@ -117,7 +117,7 @@ ok 12 - Summary sheet: category totals, caps, indicators and legacy recap match 
 # duration_ms 5786.50167
 ```
 
-The system was also checked by hand in Google Chrome. The same suites passed on 30 November 2026 on the earlier SQLite version (git tag `v1.0-sqlite`). Before the defect fixes, 7 of the then 11 automated suites failed; those failures reproduced the reported defects (see [DEFECT_LOG.md](DEFECT_LOG.md)).
+The system was also checked by hand in Google Chrome. The same suites passed on 30 November 2026 on the earlier SQLite version (branch `v1.0-sqlite`). Before the defect fixes, 7 of the then 11 automated suites failed; those failures reproduced the reported defects (see [DEFECT_LOG.md](DEFECT_LOG.md)).
 
 ## 5. User acceptance test
 
