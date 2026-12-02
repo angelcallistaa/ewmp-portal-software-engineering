@@ -34,7 +34,7 @@ const login = (email, password = PW) => call('POST', '/auth/login', null, { emai
 
 before(async () => {
   server = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'server/src/index.js'], {
-    cwd: root, env: { ...process.env, EWMP_DB: path.join(tmp, 'test.db'), PORT: String(PORT), JWT_SECRET: 'test-secret' }, stdio: 'ignore',
+    cwd: root, env: { ...process.env, DATABASE_URL: '', POSTGRES_URL: '', EWMP_DB: path.join(tmp, 'test.db'), PORT: String(PORT), JWT_SECRET: 'test-secret' }, stdio: 'ignore',
   });
   for (let i = 0; i < 100; i++) {
     try { if ((await fetch(`${B}/health`)).ok) break; } catch { /* not up yet */ }
@@ -237,4 +237,19 @@ test('forms are private to their owner and faculty', async () => {
   assert.equal((await call('POST', `/lecturer/submission/${id}/activities`, T.otherLect, course())).s, 404);
   assert.equal((await call('GET', `/review/submissions/${id}`, T.otherHead)).s, 404);
   assert.equal((await call('GET', `/review/submissions/${id}`, T.head)).s, 200);
+});
+
+/* ------------------------------------------------------------------ reviewer overviews */
+test("a lecturer's yearly overview loads for their Head and the Admin", async () => {
+  const me = (await call('GET', '/auth/me', T.lect)).j.user;
+  for (const token of [T.head, T.admin]) {
+    const r = await call('GET', `/review/lecturers/${me.id}/year`, token);
+    assert.equal(r.s, 200);
+    assert.equal(r.j.lecturer.name, 'Test Lecturer');
+    assert.equal(r.j.semesters?.length, 3, 'the year data comes with the lecturer');
+    assert.ok(r.j.summary?.indicators, 'the summary comes with the lecturer');
+    const list = (await call('GET', '/review/lecturers', token)).j;
+    assert.equal(list.find((l) => l.id === me.id)?.semesters?.length, 3, 'the monitoring table lists the lecturer');
+  }
+  assert.equal((await call('GET', `/review/lecturers/${me.id}/year`, T.otherHead)).s, 404, 'other faculty cannot see it');
 });
