@@ -1,0 +1,44 @@
+{
+ "login": {
+  "n": 10,
+  "mean_ms": 236,
+  "median_ms": 236,
+  "max_ms": 265
+ },
+ "dashboard": {
+  "n": 10,
+  "mean_ms": 363,
+  "median_ms": 358,
+  "max_ms": 394
+ },
+ "form_page": {
+  "n": 10,
+  "mean_ms": 369,
+  "median_ms": 360,
+  "max_ms": 427
+ },
+ "open_modal": {
+  "n": 10,
+  "mean_ms": 56,
+  "median_ms": 52,
+  "max_ms": 80
+ },
+ "live_preview": {
+  "n": 10,
+  "mean_ms": 18,
+  "median_ms": 16,
+  "max_ms": 31
+ },
+ "save": {
+  "n": 10,
+  "mean_ms": 76,
+  "median_ms": 75,
+  "max_ms": 94
+ },
+ "submit": {
+  "n": 10,
+  "mean_ms": 69,
+  "median_ms": 73,
+  "max_ms": 81
+ }
+}

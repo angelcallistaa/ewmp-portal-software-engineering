@@ -2,7 +2,7 @@
 
 Changes on top of version 1.0.0 (branch `v1.0-sqlite`).
 
-Live at https://ewmp-portal.vercel.app — backend on Vercel, data in a Supabase PostgreSQL database.
+Live at https://ewmp-portal.vercel.app: backend on Vercel, data in a Supabase PostgreSQL database.
 
 ## 1. Database: SQLite → PostgreSQL
 - `server/src/db.js` now talks to PostgreSQL.

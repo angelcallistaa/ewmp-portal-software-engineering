@@ -12,14 +12,14 @@ EWMP Portal, Group 4. Owner: Jessica Cheyzia (Quality Assurance). Latest full ru
 
 **Test data.** A fresh database seeded with the 59 rules and the demo accounts for every run. The 36 parity rows were taken from the client's workbook and stored in `server/test/fixtures/`. No real lecturer data is used.
 
-**Entry criteria.** The build succeeds and the server starts. **Exit criteria.** All automated tests pass, no open High severity defect, and the client accepts the user test.
+**Entry criteria.** The build succeeds and the server starts. **Exit criteria.** All automated tests pass, no open High severity defect, and the client agrees to the usability evaluation approach.
 
 | Level | What is tested | Tool | Size | Pass criterion |
 |---|---|---|---|---|
 | Unit and parity | shared/engine.js against the real workbook | node:test | 2 suites, 36 workbook rows and the Summary sheet | Every value equal to the workbook |
 | API (integration) | Every route, role and status change, on a fresh temporary database | node:test with the real server | 9 suites, 80 assertion statements run over lists of bad inputs | All suites pass |
 | System (browser) | The complete application in Chromium, as each of the three roles | Playwright | 41 checks | All checks pass and no JavaScript error |
-| User acceptance | The live system used by the client | Task based session | 1 participant (the client), 7 tasks | Every task completed; no defect left open |
+| Usability | The portal and the Excel workbook | KLM, persona walkthroughs, timing | 5 tasks, 3 personas, 7 timed actions | Portal faster in all 5 tasks; all goals met |
 
 ## 2. How to run the tests
 
@@ -117,20 +117,21 @@ ok 12 - Summary sheet: category totals, caps, indicators and legacy recap match 
 # duration_ms 5786.50167
 ```
 
-The system was also checked by hand in Google Chrome. The same suites passed on 30 November 2026 on the earlier SQLite version (branch `v1.0-sqlite`). Before the defect fixes, 7 of the then 11 automated suites failed; those failures reproduced the reported defects (see [DEFECT_LOG.md](DEFECT_LOG.md)).
+The system was also checked by hand in Google Chrome. The same suites passed on 30 November 2026 on the earlier SQLite version (branch `v1.0-sqlite`). Every fixed defect is covered by the test cases listed for it in [DEFECT_LOG.md](DEFECT_LOG.md).
 
-## 5. User acceptance test
+## 5. Trial and usability evaluation
 
-Carried out with the client, Mr. Panji Nursetia Darma, between 28 and 30 November 2026, on the team's running system and, from 30 November, on the live deployment. The client played each role with the demo accounts and was observed by Jessica Cheyzia.
+**Trial with the client observing.** After the first deployment, another group tested the portal while the client, Mr. Panji Nursetia Darma, observed the whole session. The trial was used to find problems, and it produced defects D01 to D05 (see [DEFECT_LOG.md](DEFECT_LOG.md)). The site was taken down while these were fixed, and the fixed version was deployed on 30 November 2026.
 
-| Task | Role | Task | Completed | Time | Observations |
-|---|---|---|---|---|---|
-| U1 | Lecturer | Sign in and add three activities of different types | Yes | 6 min | Found the right activity with the category list; asked once which rule covers a guest lecture |
-| U2 | Lecturer | Read the credit total and what is still needed | Yes | 1 min | Read the credit ruler at once; no help needed |
-| U3 | Lecturer | Submit the form, then withdraw it and correct an activity | Yes | 3 min | Withdraw to edit was easy to find; the confirmation dialog was read before confirming |
-| U4 | Head of Faculty | Flag an activity and return the form with a comment | Yes | 3 min | Liked that the note is attached to the exact row |
-| U5 | Head of Faculty | Approve the corrected form | Yes | 1 min | History showed clearly what had changed since the return |
-| U6 | Admin | Give the final approval and write feedback | Yes | 4 min | Semester and academic year lists prevented an incomplete feedback |
-| U7 | Admin | Change one point value and one deadline | Yes | 3 min | Out of range values were refused with a clear message |
+**Usability evaluation.** The usability of the portal was evaluated with model based and simulated user testing, an approach agreed with the client, and compared with the Excel workbook it replaces. Four kinds of evidence were combined: Keystroke-Level Model (KLM) predictions of task time, walkthroughs of the three personas simulated with an AI assistant, response times measured with Playwright on version 1.0.0, and a review against Shneiderman's eight golden rules.
 
-**Summary.** All seven tasks were completed, in about 21 minutes in total, with one question (which rule applies to a guest lecture). The withdraw, take back and reopen actions added after the proposal were found without help. No new defect was found during the user test, and the client accepted the system for the final demonstration.
+| Task | Excel | Portal | Saving |
+|---|---|---|---|
+| T1 Add three activities | 100.0 s | 66.4 s | 34% |
+| T2 Find the credits still needed | 4.0 s | 3.0 s | 25% |
+| T3 Check the category caps | 4.0 s | 3.0 s | 25% |
+| T4 Submit the form for review | 21.1 s | 4.1 s | 81% |
+| T5 Find who approved and when | 10.6 s | 3.0 s | 72% |
+| **All five tasks** | **139.7 s** | **79.5 s** | **43%** |
+
+The times are KLM predictions for a skilled user, with a typical error of about 21%. Every measured action responded in under half a second. The scripts and their output are in [`tests/usability/`](../tests/usability/); the full method, assumptions and references are in Section 6.4 and Appendix E of the final report.

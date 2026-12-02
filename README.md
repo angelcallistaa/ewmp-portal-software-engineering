@@ -1,7 +1,7 @@
 # EWMP Portal
 
 **Lecturer workload (EWMP) management web application for The American University of Indonesia.**
-Capstone project of Group 4, Software Engineering, Faculty of Engineering and Technology. Client: Mr. Panji Nursetia Darma.
+Final project of Group 4, Software Engineering, Faculty of Engineering and Technology. Client: Mr. Panji Nursetia Darma.
 
 **Live system:** https://ewmp-portal.vercel.app · **Version:** 1.1.0 (PostgreSQL on Supabase, 2 December 2026) · [What changed](CHANGES.md)
 

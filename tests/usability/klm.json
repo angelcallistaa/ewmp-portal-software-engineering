@@ -1,0 +1,107 @@
+[
+ {
+  "id": "T1",
+  "name": "Add three activities",
+  "excel": 100.0,
+  "portal": 66.4,
+  "excel_counts": {
+   "K": 65,
+   "P": 47,
+   "BB": 47,
+   "H": 14,
+   "M": 15
+  },
+  "portal_counts": {
+   "K": 58,
+   "P": 25,
+   "BB": 25,
+   "H": 14,
+   "M": 12
+  },
+  "portal_R": 0.45
+ },
+ {
+  "id": "T2",
+  "name": "Find how many credits are still needed",
+  "excel": 4.0,
+  "portal": 3.0,
+  "excel_counts": {
+   "K": 0,
+   "P": 1,
+   "BB": 1,
+   "H": 0,
+   "M": 2
+  },
+  "portal_counts": {
+   "K": 0,
+   "P": 1,
+   "BB": 1,
+   "H": 0,
+   "M": 1
+  },
+  "portal_R": 0.36
+ },
+ {
+  "id": "T3",
+  "name": "Check whether any category is over its cap",
+  "excel": 4.0,
+  "portal": 3.0,
+  "excel_counts": {
+   "K": 0,
+   "P": 1,
+   "BB": 1,
+   "H": 0,
+   "M": 2
+  },
+  "portal_counts": {
+   "K": 0,
+   "P": 1,
+   "BB": 1,
+   "H": 0,
+   "M": 1
+  },
+  "portal_R": 0.36
+ },
+ {
+  "id": "T4",
+  "name": "Submit the form for review",
+  "excel": 21.1,
+  "portal": 4.1,
+  "excel_counts": {
+   "K": 45,
+   "P": 6,
+   "BB": 6,
+   "H": 4,
+   "M": 2
+  },
+  "portal_counts": {
+   "K": 0,
+   "P": 2,
+   "BB": 2,
+   "H": 0,
+   "M": 1
+  },
+  "portal_R": 0.12
+ },
+ {
+  "id": "T5",
+  "name": "Find who approved the form and when",
+  "excel": 10.6,
+  "portal": 3.0,
+  "excel_counts": {
+   "K": 9,
+   "P": 3,
+   "BB": 3,
+   "H": 2,
+   "M": 3
+  },
+  "portal_counts": {
+   "K": 0,
+   "P": 1,
+   "BB": 1,
+   "H": 0,
+   "M": 1
+  },
+  "portal_R": 0.37
+ }
+]
